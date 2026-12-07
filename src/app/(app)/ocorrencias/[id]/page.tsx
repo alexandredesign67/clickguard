@@ -8,6 +8,10 @@ import { Badge, Card, CardHeader, DataList, EmptyState, Notice, PageHeader, Page
 import { IncidentForm } from "@/components/forms/incident-form";
 import { StatusChanger } from "@/components/forms/status-changer";
 import { EvidencePanel } from "@/components/forms/evidence-forms";
+import { ProfileReader } from "@/components/forms/profile-reader";
+import { MessageGenerator } from "@/components/message-generator";
+import { aiConfigured } from "@/lib/ai";
+import { suggestKind } from "@/lib/messages";
 import { updateIncident } from "@/actions/incidents";
 import { getContext } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
@@ -44,8 +48,17 @@ async function Incident({ params }: { params: PageProps<"/ocorrencias/[id]">["pa
   const data = await getIncident(ctx, id);
   if (!data) notFound();
   const { incident: inc, evidence, history, notifications, prior, priorConfirmed, photoUrl } = data;
-  const [people, events, photos] = await Promise.all([peopleOptions(ctx), eventOptions(ctx), photoOptions(ctx)]);
+  const [people, events, photos, { data: studio }] = await Promise.all([
+    peopleOptions(ctx),
+    eventOptions(ctx),
+    photoOptions(ctx),
+    ctx.supabase.from("studios").select("name, signature, purchase_url").eq("id", ctx.studioId).single(),
+  ]);
   const st = INCIDENT_STATUS[inc.status];
+  const aiEnabled = aiConfigured();
+  const canNotify = ["confirmada", "comunicacao_pendente", "notificacao_enviada", "contestada", "regularizada"].includes(inc.status);
+  const focoRef = inc.photos?.foco_radical_ref ?? null;
+  const lastNotice = history.filter((h) => h.to_status === "notificacao_enviada").at(-1);
 
   const checklist = [
     { ok: !!inc.person_id, label: "Pessoa identificada" },
@@ -131,6 +144,9 @@ async function Incident({ params }: { params: PageProps<"/ocorrencias/[id]">["pa
                         Coletada em {fmtDate(e.collected_at)} · registrada {fmtDateTime(e.created_at)}
                         {e.sha256 ? <span className="font-mono"> · sha256 {e.sha256.slice(0, 12)}…</span> : null}
                       </p>
+                      {aiEnabled && e.storage_path && e.mime_type?.startsWith("image/") ? (
+                        <ProfileReader incidentId={inc.id} evidenceId={e.id} />
+                      ) : null}
                     </div>
                   </li>
                 ))}
@@ -140,6 +156,38 @@ async function Incident({ params }: { params: PageProps<"/ocorrencias/[id]">["pa
             )}
             <div className="border-t border-line p-4 md:p-5">
               <EvidencePanel incidentId={inc.id} today={todayISO()} />
+            </div>
+          </Card>
+
+          {/* Mensagem para a pessoa */}
+          <Card>
+            <CardHeader
+              title="Mensagem para a pessoa"
+              subtitle={canNotify ? "Gerada com os dados desta ocorrência. Copie e envie pelo Direct ou por e-mail." : undefined}
+            />
+            <div className="p-4 md:p-5">
+              {canNotify ? (
+                <MessageGenerator
+                  defaultKind={suggestKind(inc.status, priorConfirmed)}
+                  instagram={inc.people?.instagram_handle}
+                  email={inc.people?.email}
+                  input={{
+                    personName: inc.people?.full_name.startsWith("@") ? null : inc.people?.full_name,
+                    platform: PLATFORM[inc.platform],
+                    postUrl: inc.post_url,
+                    eventName: inc.events?.name,
+                    eventDate: inc.events?.event_date ? fmtDate(inc.events.event_date) : null,
+                    studioName: studio?.name ?? ctx.studioName,
+                    signature: studio?.signature ?? ctx.studioName,
+                    purchaseUrl: focoRef && /^https?:\/\//i.test(focoRef) ? focoRef : (studio?.purchase_url ?? null),
+                    previousNoticeDate: lastNotice ? fmtDate(lastNotice.changed_at) : null,
+                  }}
+                />
+              ) : (
+                <p className="text-sm text-muted">
+                  Disponível depois que a ocorrência for <b>confirmada</b>. Antes disso, ainda não há certeza de que a foto foi usada sem compra.
+                </p>
+              )}
             </div>
           </Card>
 

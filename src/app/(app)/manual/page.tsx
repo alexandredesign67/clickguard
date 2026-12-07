@@ -82,6 +82,12 @@ const FLOW: Step[] = [
         <p>A data e o seu usuário ficam registrados em cada evidência, e cada arquivo recebe uma impressão digital (sha256) que comprova que ele não foi alterado depois.</p>
         <p>Com a captura de tela anexada, o cartão <b>Comparativo</b> mostra lado a lado a sua original e a publicação.</p>
         <Tip>Faça a captura de tela assim que encontrar a publicação, mostrando o perfil, a data e a foto. Stories somem em 24 h.</Tip>
+        <p>
+          <b>Para achar o e-mail da pessoa:</b> tire também um print do <b>perfil</b> dela (com a bio e, se houver, o botão “E-mail”) e anexe como arquivo. Em cada imagem anexada aparece o botão <b>“Ler perfil com IA”</b>: a IA lê o e-mail, o @ e o nome que a própria pessoa publicou. Confira e clique em <b>“Salvar na pessoa”</b>. O app completa o cadastro e registra de onde o e-mail veio.
+        </p>
+        <p className="text-muted">
+          A IA só lê o que está escrito na imagem. Ela não procura e-mail em outros sites nem “adivinha” endereços. Se a pessoa não publicou um e-mail, a notificação vai pelo Direct.
+        </p>
       </>
     ),
   },
@@ -135,7 +141,15 @@ const FLOW: Step[] = [
     body: (
       <>
         <p>Mova para <Status s="comunicacao_pendente" /> enquanto prepara a mensagem.</p>
-        <p>Envie a mensagem você mesmo (direct do Instagram ou e-mail), de forma educada: diga que a foto é sua, onde ela está à venda e peça a regularização (compra) ou a remoção.</p>
+        <p>
+          Na página da ocorrência, use o cartão <b>“Mensagem para a pessoa”</b> (aparece depois de confirmar). Escolha o tipo (primeira notificação, reincidência, último aviso ou “como comprar”), o prazo (48 horas, 3 dias ou 7 dias) e o canal (<b>Direct do Instagram</b> ou <b>E-mail</b>). A mensagem já vem com o nome da pessoa, o evento, o link da publicação e o link de compra. Dá para editar antes de copiar.
+        </p>
+        <p>
+          Clique em <b>“Copiar mensagem”</b> e cole no Direct (o botão “Abrir perfil” leva direto ao perfil) ou no seu e-mail (“Abrir no app de e-mail” já preenche assunto e texto).
+        </p>
+        <Tip>
+          O tom é firme e verdadeiro: cita a Lei de Direitos Autorais, o registro da publicação e o que você vai fazer se não houver resposta (pedir a remoção ao Instagram e tomar as medidas cabíveis). Só envie o que você realmente pretende cumprir. E toda mensagem dá à pessoa a chance de mostrar que já comprou.
+        </Tip>
         <p>Depois de enviar, mova para <Status s="notificacao_enviada" /> e escreva na observação quando e por onde enviou. Anexe um print da mensagem como evidência.</p>
         <Notice tone="info">O envio de e-mails pelo próprio ClickGuard chega na Etapa 2. Por enquanto, a comunicação é feita por você e registrada aqui.</Notice>
       </>
@@ -249,6 +263,8 @@ export default function ManualPage() {
             ["Não sei quem é a pessoa ainda.", "Registre mesmo assim, com “Ainda não identificada”. Você completa depois em “Editar dados”. Só não dá para confirmar sem a pessoa."],
             ["A pessoa apagou a publicação.", "Por isso a captura de tela é importante: ela continua valendo como evidência. Anote o fato numa evidência do tipo Nota."],
             ["Onde vejo se a pessoa é reincidente?", "No cartão Pessoa da ocorrência e na página da pessoa (Pessoas identificadas), com todas as ocorrências dela."],
+            ["A IA não achou o e-mail.", "Normal: a maioria dos perfis pessoais não mostra e-mail. Use a mensagem no formato Direct do Instagram, que chega sempre."],
+            ["O link de compra não aparece na mensagem.", "Preencha a “Referência na Foco Radical” da fotografia com o link da foto, ou o “Link de compra (galeria)” em Configurações."],
             ["Encontrei pelo celular, na rua.", "Abra o ClickGuard no celular, toque no + e cole o link. O resto (evidências, verificação) dá para fazer depois no computador."],
           ].map(([q, a]) => (
             <div key={q} className="px-4 py-3 md:px-5">
