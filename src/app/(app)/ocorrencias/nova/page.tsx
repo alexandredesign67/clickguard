@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Card, Notice, PageHeader, Skeleton } from "@/components/ui";
@@ -17,7 +18,14 @@ export default function NewIncidentPage({ searchParams }: PageProps<"/ocorrencia
     <div className="mx-auto max-w-3xl">
       <PageHeader
         title="Registrar ocorrência"
-        subtitle="Toda ocorrência começa como “Nova” e só é confirmada após sua verificação."
+        subtitle={
+          <>
+            Toda ocorrência começa como “Nova” e só é confirmada após sua verificação.{" "}
+            <Link href="/manual" className="text-accent hover:underline">
+              Ver o passo a passo
+            </Link>
+          </>
+        }
         back={{ href: "/ocorrencias", label: "Ocorrências" }}
       />
       <Card className="p-4 md:p-6">

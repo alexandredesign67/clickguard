@@ -1,7 +1,7 @@
 export type NavItem = {
   href: string;
   label: string;
-  icon: "overview" | "incidents" | "people" | "photos" | "events" | "notifications" | "prevention" | "reports" | "settings";
+  icon: "overview" | "incidents" | "people" | "photos" | "events" | "notifications" | "prevention" | "reports" | "settings" | "manual";
   /** Módulo ainda não disponível: exibido como roadmap, sem link. */
   stage?: string;
 };
@@ -16,4 +16,5 @@ export const NAV: NavItem[] = [
   { href: "/prevencao", label: "Prevenção", icon: "prevention", stage: "Etapa 2" },
   { href: "/relatorios", label: "Relatórios", icon: "reports", stage: "Etapa 2" },
   { href: "/configuracoes", label: "Configurações", icon: "settings" },
+  { href: "/manual", label: "Manual", icon: "manual" },
 ];

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  BookOpen,
   CalendarDays,
   Camera,
   FileWarning,
@@ -28,6 +29,7 @@ const ICONS = {
   prevention: ShieldCheck,
   reports: BarChart3,
   settings: Settings,
+  manual: BookOpen,
 } as const;
 
 function isActive(pathname: string, href: string) {
@@ -86,7 +88,7 @@ const TABS = [
 
 export function BottomTabs() {
   const pathname = usePathname();
-  const moreActive = ["/mais", "/fotografias", "/eventos", "/configuracoes"].some((h) => isActive(pathname, h));
+  const moreActive = ["/mais", "/fotografias", "/eventos", "/configuracoes", "/manual"].some((h) => isActive(pathname, h));
   return (
     <nav
       aria-label="Navegação"
